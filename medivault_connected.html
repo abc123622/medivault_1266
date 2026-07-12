@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediVault — Medical Document Manager</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-2: #f0f2f5;
+      --surface-3: #e4e8ee;
+      --border: #dde2ea;
+      --text: #0f1923;
+      --text-2: #4a5568;
+      --text-3: #94a3b8;
+      --accent: #1a5c8f;
+      --accent-hover: #154d7a;
+      --accent-light: #e8f1f8;
+      --accent-2: #c47a35;
+      --accent-2-light: #fdf3e7;
+      --success: #166534;
+      --success-light: #dcfce7;
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --purple: #6d28d9;
+      --purple-light: #ede9fe;
+      --shadow-sm: 0 1px 3px rgba(15,25,35,0.06), 0 1px 2px rgba(15,25,35,0.04);
+      --shadow: 0 4px 16px rgba(15,25,35,0.08), 0 2px 6px rgba(15,25,35,0.04);
+      --shadow-lg: 0 16px 40px rgba(15,25,35,0.12), 0 6px 16px rgba(15,25,35,0.06);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --radius-lg: 20px;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0f18;
+      --surface: #141824;
+      --surface-2: #1c2232;
+      --surface-3: #242b3d;
+      --border: #2d3548;
+      --text: #e8edf5;
+      --text-2: #8896b0;
+      --text-3: #4a5568;
+      --accent: #4a9fd4;
+      --accent-hover: #3a8fc4;
+      --accent-light: #0f2540;
+      --accent-2: #e0a060;
+      --accent-2-light: #2a1c0a;
+      --success: #22c55e;
+      --success-light: #052e16;
+      --danger: #f87171;
+      --danger-light: #2a0808;
+      --purple: #a78bfa;
+      --purple-light: #1e1040;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+      --shadow: 0 4px 16px rgba(0,0,0,0.5);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,0.6);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes recPulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(185,28,28,0.4); } 50% { opacity: 0.85; box-shadow: 0 0 0 8px rgba(185,28,28,0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer { 0% { background-position: -600px 0; } 100% { background-position: 600px 0; } }
+
+    .animate-fadeUp { animation: fadeUp 0.4s cubic-bezier(.22,.68,0,1.2) both; }
+    .animate-fadeIn { animation: fadeIn 0.25s ease both; }
+    .animate-scaleIn { animation: scaleIn 0.3s cubic-bezier(.22,.68,0,1.2) both; }
+    .animate-slideDown { animation: slideDown 0.3s ease both; }
+
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.1s; }
+    .stagger-3 { animation-delay: 0.15s; }
+    .stagger-4 { animation-delay: 0.2s; }
+    .stagger-5 { animation-delay: 0.25s; }
+    .stagger-6 { animation-delay: 0.3s; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: var(--font-body); font-size: 14px; font-weight: 500;
+      border-radius: var(--radius-sm); border: none; cursor: pointer;
+      padding: 9px 18px; transition: all 0.15s ease; letter-spacing: 0.01em;
+      white-space: nowrap; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--surface-3); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid transparent; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text-2); border: 1px solid transparent; }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-icon { padding: 8px; border-radius: var(--radius-sm); }
+    .btn-lg { padding: 12px 28px; font-size: 15px; border-radius: 10px; }
+    .btn-xl { padding: 14px 32px; font-size: 16px; font-weight: 600; border-radius: 12px; }
+
+    /* ── Inputs ── */
+    input, textarea, select {
+      font-family: var(--font-body);
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+      padding: 10px 14px;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26,92,143,0.1);
+      background: var(--surface);
+    }
+    input::placeholder, textarea::placeholder { color: var(--text-3); }
+    label { font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
+
+    /* ── Card ── */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+    .card-elevated { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    /* ── Badge ── */
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .badge-blue { background: var(--accent-light); color: var(--accent); }
+    .badge-amber { background: var(--accent-2-light); color: var(--accent-2); }
+    .badge-red { background: var(--danger-light); color: var(--danger); }
+    .badge-green { background: var(--success-light); color: var(--success); }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(5, 10, 20, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 520px;
+      padding: 32px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* ── Header ── */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .header-inner {
+      max-width: 1160px; margin: 0 auto;
+      padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+
+    /* ── Nav ── */
+    .nav-tab {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 500; color: var(--text-2);
+      cursor: pointer; border: none; background: transparent;
+      font-family: var(--font-body); transition: all 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+    .nav-tab.active { color: var(--accent); background: var(--accent-light); }
+
+    /* ── Logo ── */
+    .logo-mark {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-mark.sm { width: 30px; height: 30px; border-radius: 8px; }
+
+    /* ── Folder card ── */
+    .folder-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(.22,.68,0,1.2), box-shadow 0.2s, border-color 0.2s;
+      overflow: hidden;
+    }
+    .folder-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--folder-accent, var(--accent));
+    }
+    .folder-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--folder-accent, var(--accent)); }
+
+    /* ── Stat card ── */
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; display: flex; align-items: center; gap: 16px; }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* ── Doc card ── */
+    .doc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; }
+    .doc-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+
+    /* ── Search ── */
+    .search-wrap { position: relative; }
+    .search-wrap .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+    .search-wrap input { padding-left: 40px; }
+
+    /* ── Notification ── */
+    .notification {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 99px; box-shadow: var(--shadow-lg);
+      padding: 10px 20px 10px 12px;
+      display: flex; align-items: center; gap: 10px;
+      z-index: 1000; animation: slideDown 0.3s cubic-bezier(.22,.68,0,1.2);
+      white-space: nowrap;
+    }
+    .notification-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* ── Recording dot ── */
+    .rec-dot { width: 10px; height: 10px; background: var(--danger); border-radius: 50%; animation: recPulse 1.4s ease infinite; flex-shrink: 0; }
+
+    /* ── Theme toggle ── */
+    .theme-pill { display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; padding: 3px; gap: 2px; }
+    .theme-btn { padding: 5px 10px; border-radius: 99px; border: none; background: transparent; cursor: pointer; font-size: 13px; color: var(--text-2); font-family: var(--font-body); font-weight: 500; transition: all 0.15s; }
+    .theme-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .theme-btn:hover:not(.active) { color: var(--text); }
+
+    /* ── Empty state ── */
+    .empty-state { padding: 56px 24px; text-align: center; }
+    .empty-icon { width: 72px; height: 72px; border-radius: 20px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: var(--text-3); }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+    /* ── Hint box ── */
+    .hint-box { background: var(--accent-light); border: 1px solid rgba(26,92,143,0.15); border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text-2); font-size: 12.5px; }
+
+    /* ── X-Ray viewer ── */
+    .xray-viewer { background: #000; border-radius: 12px; overflow: hidden; position: relative; }
+    .xray-viewer img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .header-inner { padding: 0 16px; height: 56px; }
+      .hide-mobile { display: none !important; }
+      .mobile-stack { flex-direction: column !important; }
+      .mobile-full { width: 100% !important; }
+      .modal { padding: 24px 20px; }
+      .stats-grid { grid-template-columns: 1fr 1fr !important; }
+      .folders-grid { grid-template-columns: 1fr 1fr !important; }
+      .docs-grid { grid-template-columns: 1fr 1fr !important; }
+      .action-bar { flex-wrap: wrap !important; gap: 8px !important; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr !important; }
+      .folders-grid { grid-template-columns: 1fr !important; }
+      .docs-grid { grid-template-columns: 1fr !important; }
+      .modal { padding: 20px 16px; }
+    }
+
+    /* ── Auth page ── */
+    .auth-container {
+      min-height: 100vh; display: flex;
+      background: var(--bg);
+    }
+    .auth-left {
+      flex: 1; background: var(--accent);
+      padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .auth-right {
+      flex: 0 0 480px; background: var(--surface);
+      padding: 48px; display: flex; flex-direction: column; justify-content: center;
+      overflow-y: auto;
+    }
+    .auth-blob {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      pointer-events: none;
+    }
+    @media (max-width: 860px) {
+      .auth-container { flex-direction: column; }
+      .auth-left { display: none; }
+      .auth-right { flex: 1; padding: 32px 24px; }
+    }
+
+    /* ── Tab underline ── */
+    .tab-underline {
+      display: flex; gap: 0; border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab-item {
+      padding: 10px 18px; font-size: 14px; font-weight: 500;
+      color: var(--text-2); cursor: pointer; border: none; background: transparent;
+      font-family: var(--font-body); transition: color 0.15s;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .tab-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-item:hover:not(.active) { color: var(--text); }
+
+    /* ── Upload type chips ── */
+    .type-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 99px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text-2);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Image viewer overlay ── */
+    .img-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+      z-index: 300; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .img-overlay img {
+      max-width: 100%; max-height: 90vh;
+      object-fit: contain; border-radius: 8px;
+    }
+
+    /* ── Scrollable tags row ── */
+    .tags-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .tags-row::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ─────────────────────────────── SVG ICONS ─────────────────────────────── */
+const icons = {
+  plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+  x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+  check: <polyline points="20 6 9 17 4 12"/>,
+  folder: <><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></>,
+  folderOpen: <><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="2 12 22 12"/></>,
+  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></>,
+  filePdf: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6M9 17h4"/></>,
+  fileText: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></>,
+  image: <><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></>,
+  scan: <><polyline points="4 7 4 4 7 4"/><polyline points="17 4 20 4 20 7"/><polyline points="20 17 20 20 17 20"/><polyline points="7 20 4 20 4 17"/><line x1="9" y1="12" x2="15" y2="12"/></>,
+  mic: <><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></>,
+  camera: <><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></>,
+  upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
+  download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,
+  share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></>,
+  trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></>,
+  search: <><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>,
+  bell: <><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></>,
+  logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
+  user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+  userPlus: <><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></>,
+  info: <><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></>,
+  shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></>,
+  activity: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>,
+  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+  chevronLeft: <polyline points="15 18 9 12 15 6"/>,
+  chevronRight: <polyline points="9 18 15 12 9 6"/>,
+  eye: <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>,
+  zoomIn: <><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></>,
+  film: <><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></>,
+  lock: <><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></>,
+  moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>,
+  sun: <><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></>,
+  contrast: <><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20" style={{opacity:0.3}}/><path d="M12 2a10 10 0 0 1 0 20z"/></>,
+  rotate: <><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></>,
+};
+
+const Ico = ({ name, size = 18, style: s = {}, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={s} className={className}>
+    {icons[name]}
+  </svg>
+);
+
+/* ─── SVG Illustrations ────────────────────────────────────────────────── */
+function IllustrationVault() {
+  return (
+    <svg viewBox="0 0 280 200" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width:'100%',maxWidth:280}}>
+      <rect x="20" y="30" width="240" height="150" rx="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5"/>
+      <rect x="40" y="50" width="80" height="100" rx="8" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"/>
+      <rect x="50" y="62" width="60" height="6" rx="3" fill="rgba(255,255,255,0.6)"/>
+      <rect x="50" y="74" width="45" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+      <rect x="50" y="84" width="52" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+      <rect x="50" y="94" width="38" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+      <circle cx="80" cy="130" r="10" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5"/>
+      <path d="M76 130l3 3 6-6" stroke="rgba(255,255,255,0.9)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="140" y="50" width="100" height="44" rx="8" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5"/>
+      <rect x="152" y="62" width="50" height="6" rx="3" fill="rgba(255,255,255,0.6)"/>
+      <rect x="152" y="74" width="35" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+      <rect x="140" y="106" width="100" height="44" rx="8" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5"/>
+      <rect x="152" y="118" width="50" height="6" rx="3" fill="rgba(255,255,255,0.6)"/>
+      <rect x="152" y="130" width="35" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+      <circle cx="220" cy="128" r="10" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5"/>
+      <path d="M220 122v6M220 131v1" stroke="rgba(255,255,255,0.9)" strokeWidth="1.8" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function IllustrationXray() {
+  return (
+    <svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width:120,height:80}}>
+      <rect width="120" height="80" rx="6" fill="#000"/>
+      <ellipse cx="60" cy="40" rx="28" ry="22" stroke="rgba(255,255,255,0.6)" strokeWidth="1.2" fill="none"/>
+      <ellipse cx="45" cy="38" rx="10" ry="14" stroke="rgba(255,255,255,0.5)" strokeWidth="1" fill="none"/>
+      <ellipse cx="75" cy="38" rx="10" ry="14" stroke="rgba(255,255,255,0.5)" strokeWidth="1" fill="none"/>
+      <path d="M55 30c2-3 8-3 10 0" stroke="rgba(255,255,255,0.4)" strokeWidth="1"/>
+      <path d="M52 40c3-2 13-2 16 0" stroke="rgba(255,255,255,0.4)" strokeWidth="1"/>
+      <path d="M55 50c2 2 8 2 10 0" stroke="rgba(255,255,255,0.4)" strokeWidth="1"/>
+    </svg>
+  );
+}
+
+/* ─── Notification ────────────────────────────────────────────────────── */
+function Notification({ msg, type = 'success', onDone }) {
+  useEffect(() => { const t = setTimeout(onDone, 3000); return () => clearTimeout(t); }, []);
+  const c = type === 'success'
+    ? { bg: 'var(--success-light)', color: 'var(--success)', icon: 'check' }
+    : { bg: 'var(--danger-light)', color: 'var(--danger)', icon: 'info' };
+  return (
+    <div className="notification animate-slideDown">
+      <div className="notification-icon" style={{ background: c.bg, color: c.color }}>
+        <Ico name={c.icon} size={14} />
+      </div>
+      <span style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text)' }}>{msg}</span>
+    </div>
+  );
+}
+
+/* ─── Confirm Modal ───────────────────────────────────────────────────── */
+function ConfirmModal({ title, message, onConfirm, onCancel }) {
+  return (
+    <div className="modal-backdrop animate-fadeIn" onClick={onCancel}>
+      <div className="modal animate-scaleIn" style={{ maxWidth: 380 }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+          <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--danger-light)', color: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Ico name="trash" size={18} />
+          </div>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 500 }}>{title}</h3>
+        </div>
+        <p style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 24, lineHeight: 1.65 }}>{message}</p>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onCancel}>Cancel</button>
+          <button className="btn btn-danger" style={{ flex: 1, background: 'var(--danger)', color: '#fff' }} onClick={onConfirm}>Delete</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Doctor Name Modal ───────────────────────────────────────────────── */
+function DoctorModal({ onSave, onCancel }) {
+  const [name, setName] = useState('');
+  return (
+    <div className="modal-backdrop animate-fadeIn" onClick={onCancel}>
+      <div className="modal animate-scaleIn" style={{ maxWidth: 380 }} onClick={e => e.stopPropagation()}>
+        <div style={{ marginBottom: 20 }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, marginBottom: 4 }}>Save Voice Note</h3>
+          <p style={{ fontSize: 13, color: 'var(--text-2)' }}>Add a label or doctor name (optional)</p>
+        </div>
+        <label>Doctor / Label</label>
+        <input placeholder="e.g. Dr. Sharma, Follow-up note…" value={name} onChange={e => setName(e.target.value)} autoFocus />
+        <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onCancel}>Cancel</button>
+          <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => onSave(name || 'General Note')}>Save Note</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Image/Xray Lightbox ─────────────────────────────────────────────── */
+function ImageLightbox({ src, name, isXray, onClose }) {
+  const [brightness, setBrightness] = useState(100);
+  const [contrast, setContrast] = useState(100);
+  const [invert, setInvert] = useState(isXray ? 0 : 0);
+  const [rotate, setRotate] = useState(0);
+  const [zoom, setZoom] = useState(1);
+
+  return (
+    <div className="img-overlay animate-fadeIn" onClick={onClose}>
+      <div style={{ maxWidth: 900, width: '100%', position: 'relative' }} onClick={e => e.stopPropagation()}>
+        {/* Controls bar */}
+        <div style={{ background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '10px 16px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <span style={{ color: '#fff', fontSize: 13, fontWeight: 600, flex: 1, minWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+          {isXray && (
+            <>
+              <label style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, textTransform: 'uppercase', marginBottom: 0, minWidth: 'auto' }}>Brightness</label>
+              <input type="range" min="20" max="220" value={brightness} onChange={e => setBrightness(Number(e.target.value))}
+                style={{ width: 80, accentColor: '#4a9fd4', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }} onClick={e => e.stopPropagation()} />
+              <label style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, textTransform: 'uppercase', marginBottom: 0, minWidth: 'auto' }}>Contrast</label>
+              <input type="range" min="20" max="300" value={contrast} onChange={e => setContrast(Number(e.target.value))}
+                style={{ width: 80, accentColor: '#4a9fd4', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }} onClick={e => e.stopPropagation()} />
+              <button className="btn btn-ghost" style={{ color: '#fff', fontSize: 12, padding: '4px 10px' }} onClick={e => { e.stopPropagation(); setInvert(v => v === 0 ? 100 : 0); }}>
+                Invert
+              </button>
+            </>
+          )}
+          <button style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#fff', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }} onClick={e => { e.stopPropagation(); setRotate(r => (r + 90) % 360); }}>
+            <Ico name="rotate" size={14} style={{ color: '#fff' }} /> Rotate
+          </button>
+          <button style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#fff', display: 'flex', alignItems: 'center' }} onClick={e => { e.stopPropagation(); setZoom(z => Math.min(z + 0.25, 3)); }}>
+            <Ico name="zoomIn" size={14} style={{ color: '#fff' }} />
+          </button>
+          <button style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#fff', fontSize: 16, lineHeight: 1 }} onClick={e => { e.stopPropagation(); setZoom(z => Math.max(z - 0.25, 0.5)); }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#fff' }} onClick={e => { e.stopPropagation(); setBrightness(100); setContrast(100); setInvert(0); setRotate(0); setZoom(1); }}>
+            Reset
+          </button>
+          <button style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer', color: '#fff', display: 'flex', alignItems: 'center' }} onClick={onClose}>
+            <Ico name="x" size={16} style={{ color: '#fff' }} />
+          </button>
+        </div>
+        {/* Image */}
+        <div style={{ background: isXray ? '#000' : 'rgba(255,255,255,0.05)', borderRadius: 12, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300, maxHeight: '70vh' }}>
+          <img
+            src={src}
+            alt={name}
+            style={{
+              maxWidth: '100%', maxHeight: '70vh',
+              objectFit: 'contain',
+              filter: `brightness(${brightness}%) contrast(${contrast}%) invert(${invert}%)`,
+              transform: `rotate(${rotate}deg) scale(${zoom})`,
+              transition: 'filter 0.1s, transform 0.2s',
+            }}
+          />
+        </div>
+        {isXray && (
+          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, textAlign: 'center', marginTop: 8 }}>
+            X-Ray / Imaging viewer — adjust brightness, contrast and invert as needed
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Reminder Modal ──────────────────────────────────────────────────── */
+function ReminderModal({ onSave, onCancel }) {
+  const [text, setText] = useState('');
+  const [date, setDate] = useState('');
+  return (
+    <div className="modal-backdrop animate-fadeIn" onClick={onCancel}>
+      <div className="modal animate-scaleIn" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
+        <div style={{ marginBottom: 20 }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, marginBottom: 4 }}>Add Reminder</h3>
+          <p style={{ fontSize: 13, color: 'var(--text-2)' }}>Set a medication schedule or follow-up alert</p>
+        </div>
+        <div style={{ marginBottom: 14 }}>
+          <label>Description</label>
+          <input placeholder="e.g. Take Metformin 500mg" value={text} onChange={e => setText(e.target.value)} autoFocus />
+        </div>
+        <div style={{ marginBottom: 20 }}>
+          <label>Date</label>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onCancel}>Cancel</button>
+          <button className="btn btn-primary" style={{ flex: 1 }} disabled={!text.trim() || !date} onClick={() => { if (text && date) onSave(text, date); }}>Add Reminder</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Main App ────────────────────────────────────────────────────────── */
+
+/* ── Backend API URL — change this if your server runs on a different port ── */
+const API_URL = 'http://localhost:5000/api';
+
+/* ── Helper: make authenticated fetch calls to the backend ── */
+const apiFetch = async (path, options = {}) => {
+  const token = localStorage.getItem('mv_token');
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  /* Auto-logout if token is invalid or expired */
+  if (res.status === 401) {
+    localStorage.removeItem('mv_token');
+    localStorage.removeItem('mv_user');
+    window.location.reload();
+  }
+  return res;
+};
+
+function MediVault() {
+  const [theme, setTheme] = useState('light');
+  const [authMode, setAuthMode] = useState('login');
+  /* ── Auth uses a loading state so the button shows a spinner ── */
+  const [authLoading, setAuthLoading] = useState(false);
+  const [isAuth, setIsAuth] = useState(false);
+  const [loginId, setLoginId] = useState('');
+  const [loginPw, setLoginPw] = useState('');
+  const [loginErr, setLoginErr] = useState('');
+  const [signupName, setSignupName] = useState('');
+  const [signupId, setSignupId] = useState('');
+  const [signupPw, setSignupPw] = useState('');
+  const [signupPw2, setSignupPw2] = useState('');
+  const [signupErr, setSignupErr] = useState('');
+
+  const [currentUser, setCurrentUser] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [reminders, setReminders] = useState([]);
+  const [loadingDocs, setLoadingDocs] = useState(false);
+  const [selectedFolder, setSelectedFolder] = useState(null);
+  const [showCamera, setShowCamera] = useState(false);
+  const [showVoice, setShowVoice] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [voiceText, setVoiceText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [notification, setNotification] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [showDoctorModal, setShowDoctorModal] = useState(false);
+  const [showReminderModal, setShowReminderModal] = useState(false);
+  const [activeTab, setActiveTab] = useState('vault');
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [uploadDragOver, setUploadDragOver] = useState(false);
+  const [lightboxDoc, setLightboxDoc] = useState(null);
+  const [xrayFolderSelected, setXrayFolderSelected] = useState(false);
+
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const xrayInputRef = useRef(null);
+
+  /* ── On first load: restore session from localStorage ── */
+  useEffect(() => {
+    const savedToken = localStorage.getItem('mv_token');
+    const savedUser  = localStorage.getItem('mv_user');
+    if (savedToken && savedUser) {
+      try {
+        setCurrentUser(JSON.parse(savedUser));
+        setIsAuth(true);
+      } catch {
+        localStorage.removeItem('mv_token');
+        localStorage.removeItem('mv_user');
+      }
+    }
+  }, []);
+
+  /* ── When user logs in, fetch their documents and reminders ── */
+  useEffect(() => {
+    if (isAuth) {
+      fetchDocuments();
+      fetchReminders();
+    }
+  }, [isAuth]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const notify = (msg, type = 'success') => setNotification({ msg, type });
+
+  const FOLDERS = [
+    { id: 'pathology',     name: 'Pathology',     label: 'Pathology Reports',            accent: '#2563eb', iconName: 'activity' },
+    { id: 'xray',         name: 'Imaging',        label: 'X-Rays & Scans',               accent: '#6d28d9', iconName: 'scan'     },
+    { id: 'prescriptions',name: 'Prescriptions',  label: 'Prescriptions & Medications',  accent: '#059669', iconName: 'filePdf'  },
+    { id: 'reports',      name: 'Reports',        label: 'Medical Reports',              accent: '#c47a35', iconName: 'fileText' },
+    { id: 'insurance',    name: 'Insurance',      label: 'Insurance Documents',          accent: '#dc2626', iconName: 'shield'   },
+    { id: 'vaccination',  name: 'Vaccination',    label: 'Vaccination Records',          accent: '#0891b2', iconName: 'calendar' },
+  ];
+
+  /* ─────────────────────────────────────────────────────────────────────
+     FETCH: load all documents from MongoDB
+  ───────────────────────────────────────────────────────────────────── */
+  const fetchDocuments = async () => {
+    setLoadingDocs(true);
+    try {
+      const res  = await apiFetch('/documents');
+      const data = await res.json();
+      if (res.ok) setDocuments(data);
+      else notify(data.msg || 'Failed to load documents', 'error');
+    } catch {
+      notify('Cannot reach server. Is the backend running?', 'error');
+    }
+    setLoadingDocs(false);
+  };
+
+  /* ─────────────────────────────────────────────────────────────────────
+     FETCH: load all reminders from MongoDB
+  ───────────────────────────────────────────────────────────────────── */
+  const fetchReminders = async () => {
+    try {
+      const res  = await apiFetch('/reminders');
+      const data = await res.json();
+      if (res.ok) setReminders(data);
+    } catch {}
+  };
+
+  /* ─────────────────────────────────────────────────────────────────────
+     AUTH: Login — calls POST /api/auth/login
+  ───────────────────────────────────────────────────────────────────── */
+  const handleLogin = async () => {
+    if (!loginId.trim() || !loginPw) return setLoginErr('Please enter both fields.');
+    setAuthLoading(true);
+    try {
+      const res  = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ patientId: loginId.trim(), password: loginPw }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('mv_token', data.token);
+        localStorage.setItem('mv_user',  JSON.stringify(data.user));
+        setCurrentUser(data.user);
+        setIsAuth(true);
+        setLoginErr('');
+      } else {
+        setLoginErr(data.msg || 'Login failed');
+      }
+    } catch {
+      setLoginErr('Cannot reach server. Make sure the backend is running on port 5000.');
+    }
+    setAuthLoading(false);
+  };
+
+  /* ─────────────────────────────────────────────────────────────────────
+     AUTH: Signup — calls POST /api/auth/signup
+  ───────────────────────────────────────────────────────────────────── */
+  const handleSignup = async () => {
+    if (!signupName.trim()) return setSignupErr('Full name is required.');
+    if (!signupId.trim())   return setSignupErr('Patient ID is required.');
+    if (signupPw.length < 6) return setSignupErr('Password must be at least 6 characters.');
+    if (signupPw !== signupPw2) return setSignupErr('Passwords do not match.');
+    setAuthLoading(true);
+    try {
+      const res  = await apiFetch('/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify({ name: signupName.trim(), patientId: signupId.trim(), password: signupPw }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('mv_token', data.token);
+        localStorage.setItem('mv_user',  JSON.stringify(data.user));
+        setCurrentUser(data.user);
+        setIsAuth(true);
+        setSignupErr('');
+      } else {
+        setSignupErr(data.msg || 'Signup failed');
+      }
+    } catch {
+      setSignupErr('Cannot reach server. Make sure the backend is running on port 5000.');
+    }
+    setAuthLoading(false);
+  };
+
+  /* ── Logout ── */
+  const handleLogout = () => {
+    localStorage.removeItem('mv_token');
+    localStorage.removeItem('mv_user');
+    setIsAuth(false);
+    setCurrentUser(null);
+    setDocuments([]);
+    setReminders([]);
+    setSelectedFolder(null);
+  };
+
+  /* ── Camera ── */
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      setShowCamera(true);
+    } catch { notify('Camera access denied', 'error'); }
+  };
+
+  /* ─────────────────────────────────────────────────────────────────────
+     CAPTURE PHOTO — saves to MongoDB via POST /api/documents
+  ───────────────────────────────────────────────────────────────────── */
+  const capturePhoto = async () => {
+    if (videoRef.current && canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d');
+      canvasRef.current.width  = videoRef.current.videoWidth;
+      canvasRef.current.height = videoRef.current.videoHeight;
+      ctx.drawImage(videoRef.current, 0, 0);
+      const imageData = canvasRef.current.toDataURL('image/png');
+      const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const payload = {
+        type: 'photo',
+        folder: selectedFolder || 'reports',
+        fileData: imageData,
+        date,
+        name: `Photo — ${date}`,
+      };
+      try {
+        const res  = await apiFetch('/documents', { method: 'POST', body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (res.ok) {
+          setDocuments(prev => [data, ...prev]);
+          notify('Photo captured and saved');
+        } else notify(data.msg || 'Failed to save photo', 'error');
+      } catch { notify('Server error saving photo', 'error'); }
+      stopCamera();
+    }
+  };
+
+  const stopCamera = () => {
+    if (videoRef.current?.srcObject) videoRef.current.srcObject.getTracks().forEach(t => t.stop());
+    setShowCamera(false);
+  };
+
+  /* ── File types ── */
+  const ACCEPTED_TYPES = {
+    'image/jpeg': { label: 'JPEG', icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/png':  { label: 'PNG',  icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/webp': { label: 'WebP', icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/gif':  { label: 'GIF',  icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/tiff': { label: 'TIFF', icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/bmp':  { label: 'BMP',  icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/heic': { label: 'HEIC', icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'image/heif': { label: 'HEIF', icon: 'image', badge: 'badge-blue', color: '#2563eb' },
+    'application/pdf': { label: 'PDF', icon: 'filePdf', badge: 'badge-red', color: '#dc2626' },
+    'application/msword': { label: 'Word', icon: 'fileText', badge: 'badge-amber', color: '#c47a35' },
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { label: 'Word', icon: 'fileText', badge: 'badge-amber', color: '#c47a35' },
+    'application/vnd.ms-excel': { label: 'Excel', icon: 'fileText', badge: 'badge-amber', color: '#c47a35' },
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { label: 'Excel', icon: 'fileText', badge: 'badge-amber', color: '#c47a35' },
+    'text/plain': { label: 'TXT', icon: 'fileText', badge: 'badge-green', color: '#059669' },
+    'text/csv':   { label: 'CSV', icon: 'fileText', badge: 'badge-green', color: '#059669' },
+    'video/mp4':  { label: 'MP4', icon: 'film', badge: 'badge-purple', color: '#6d28d9' },
+    'video/quicktime': { label: 'MOV', icon: 'film', badge: 'badge-purple', color: '#6d28d9' },
+    'application/dicom': { label: 'DICOM', icon: 'scan', badge: 'badge-purple', color: '#6d28d9' },
+    'application/zip': { label: 'ZIP', icon: 'file', badge: 'badge-blue', color: '#2563eb' },
+  };
+
+  const ACCEPT_STRING = 'image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv,video/mp4,video/quicktime,application/dicom,application/zip,.dcm,.dicom,.heic,.heif';
+
+  /* ─────────────────────────────────────────────────────────────────────
+     UPLOAD FILES — reads each file as base64, saves to MongoDB
+  ───────────────────────────────────────────────────────────────────── */
+  const processFiles = (files, isXrayUpload = false) => {
+    if (!files || files.length === 0) return;
+    const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    let saved = 0;
+    const total = files.length;
+    Array.from(files).forEach(file => {
+      const meta   = ACCEPTED_TYPES[file.type] || { label: (file.name.split('.').pop() || 'file').toUpperCase(), icon: 'file', badge: 'badge-blue', color: '#2563eb' };
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const isImage = file.type.startsWith('image/');
+        const payload = {
+          type:     isImage ? 'uploaded-image' : 'uploaded-file',
+          isXray:   isXrayUpload || selectedFolder === 'xray',
+          folder:   selectedFolder || 'reports',
+          fileData: e.target.result,
+          fileType: file.type,
+          fileSize: file.size,
+          fileName: file.name,
+          fileMeta: meta,
+          date,
+          name: `${file.name.replace(/\.[^.]+$/, '')} — ${date}`,
+        };
+        try {
+          const res  = await apiFetch('/documents', { method: 'POST', body: JSON.stringify(payload) });
+          const data = await res.json();
+          if (res.ok) setDocuments(prev => [data, ...prev]);
+          else notify(data.msg || 'Failed to save file', 'error');
+        } catch { notify('Server error saving: ' + file.name, 'error'); }
+        saved++;
+        if (saved === total) {
+          setShowUploadModal(false);
+          notify(`${total} file${total > 1 ? 's' : ''} uploaded`);
+        }
+      };
+      reader.onerror = () => notify('Failed to read: ' + file.name, 'error');
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setUploadDragOver(false);
+    processFiles(e.dataTransfer.files);
+  };
+
+  const formatSize = (b) => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+
+  /* ── Derive fileMeta from fileType — works even if MongoDB didn't store fileMeta ── */
+  const getFileMeta = (doc) => {
+    if (doc.fileMeta) return doc.fileMeta;
+    return ACCEPTED_TYPES[doc.fileType] || {
+      label: doc.fileName ? (doc.fileName.split('.').pop() || 'FILE').toUpperCase() : 'FILE',
+      icon:  'file',
+      badge: 'badge-blue',
+      color: '#2563eb',
+    };
+  };
+
+  /* ── Voice ── */
+  const startVoice = () => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = 'en-IN';
+      rec.onresult = e => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript; setVoiceText(t); };
+      rec.onerror = rec.onend = () => setIsRecording(false);
+      recognitionRef.current = rec; rec.start(); setIsRecording(true);
+    } else { notify('Speech recognition requires Chrome', 'error'); }
+  };
+
+  const stopVoice = () => { recognitionRef.current?.stop(); setIsRecording(false); };
+
+  /* ─────────────────────────────────────────────────────────────────────
+     SAVE VOICE NOTE — saves to MongoDB via POST /api/documents
+  ───────────────────────────────────────────────────────────────────── */
+  const saveVoiceNote = async (doctorName) => {
+    const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const payload = {
+      type: 'voice-note',
+      folder: selectedFolder || 'reports',
+      content: voiceText,
+      doctorName,
+      date,
+      name: `Voice — ${doctorName} — ${date}`,
+    };
+    try {
+      const res  = await apiFetch('/documents', { method: 'POST', body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (res.ok) {
+        setDocuments(prev => [data, ...prev]);
+        notify('Voice note saved');
+      } else notify(data.msg || 'Failed to save note', 'error');
+    } catch { notify('Server error saving voice note', 'error'); }
+    setVoiceText(''); setShowVoice(false); setShowDoctorModal(false);
+  };
+
+  /* ─────────────────────────────────────────────────────────────────────
+     DELETE DOCUMENT — calls DELETE /api/documents/:id
+  ───────────────────────────────────────────────────────────────────── */
+  const deleteDoc = async (id) => {
+    try {
+      const res = await apiFetch(`/documents/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setDocuments(prev => prev.filter(d => (d._id || d.id) !== id));
+        notify('Document deleted');
+      } else notify('Failed to delete', 'error');
+    } catch { notify('Server error deleting document', 'error'); }
+    setConfirmDelete(null);
+  };
+
+  const filteredDocs = documents.filter(doc => {
+    if (selectedFolder && doc.folder !== selectedFolder) return false;
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return doc.name?.toLowerCase().includes(q) || doc.doctorName?.toLowerCase().includes(q) || doc.content?.toLowerCase().includes(q);
+  });
+
+  const shareDoc = async (doc) => {
+    const dataUrl = doc.imageData || doc.fileData || `data:text/plain;charset=utf-8,${encodeURIComponent(doc.content || '')}`;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = doc.fileName || `${doc.name}.${doc.type === 'photo' ? 'png' : 'txt'}`;
+    a.click();
+    notify('Download started');
+  };
+
+  const folderOf = id => FOLDERS.find(f => f.id === id);
+  const isXrayFolder = selectedFolder === 'xray';
+
+  /* ─── AUTH PAGE ───────────────────────────────────────────────────── */
+  if (!isAuth) {
+    return (
+      <div className="auth-container">
+        {/* Left panel */}
+        <div className="auth-left">
+          <div className="auth-blob" style={{ width: 300, height: 300, top: -80, right: -80 }} />
+          <div className="auth-blob" style={{ width: 200, height: 200, bottom: -60, left: -60 }} />
+          <div className="auth-blob" style={{ width: 150, height: 150, top: '40%', left: '20%' }} />
+
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48 }}>
+              <div style={{ width: 44, height: 44, background: 'rgba(255,255,255,0.2)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><path d="M12 2v20M2 12h20"/></svg>
+              </div>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: '#fff', letterSpacing: '-0.01em' }}>MediVault</span>
+            </div>
+
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 40, color: '#fff', fontWeight: 500, lineHeight: 1.2, marginBottom: 16 }}>
+              Your medical records,<br/>secured and organized
+            </h1>
+            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 16, lineHeight: 1.7, marginBottom: 40 }}>
+              Store X-rays, prescriptions, lab reports and health documents — all in one private, easy-to-access vault.
+            </p>
+
+            <IllustrationVault />
+          </div>
+
+          <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: 28 }}>
+            {[['End-to-end encrypted', 'lock'], ['Instant access', 'activity'], ['Share with doctors', 'share']].map(([txt, ico]) => (
+              <div key={ico} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: 500 }}>
+                <div style={{ width: 24, height: 24, borderRadius: 6, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Ico name={ico} size={13} style={{ color: '#fff' }} />
+                </div>
+                {txt}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right panel */}
+        <div className="auth-right">
+          {/* Theme toggle */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 32 }}>
+            <div className="theme-pill">
+              {[['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']].map(([t, ico, lbl]) => (
+                <button key={t} className={`theme-btn ${theme === t ? 'active' : ''}`} onClick={() => setTheme(t)} title={lbl} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Ico name={ico} size={13} /> {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ maxWidth: 360, width: '100%', margin: '0 auto' }}>
+            {/* Tabs */}
+            <div className="tab-underline" style={{ marginBottom: 28 }}>
+              <button className={`tab-item ${authMode === 'login' ? 'active' : ''}`} onClick={() => { setAuthMode('login'); setLoginErr(''); setSignupErr(''); }}>Sign In</button>
+              <button className={`tab-item ${authMode === 'signup' ? 'active' : ''}`} onClick={() => { setAuthMode('signup'); setLoginErr(''); setSignupErr(''); }}>Create Account</button>
+            </div>
+
+            {authMode === 'login' ? (
+              <div className="animate-fadeUp">
+                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 500, marginBottom: 6 }}>Welcome back</h2>
+                <p style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 28 }}>Sign in to access your health vault</p>
+
+                <div style={{ marginBottom: 16 }}>
+                  <label>Patient ID</label>
+                  <input type="text" placeholder="Enter your patient ID" value={loginId} onChange={e => { setLoginId(e.target.value); setLoginErr(''); }} onKeyDown={e => e.key === 'Enter' && handleLogin()} />
+                </div>
+                <div style={{ marginBottom: 6 }}>
+                  <label>Password</label>
+                  <input type="password" placeholder="Enter your password" value={loginPw} onChange={e => { setLoginPw(e.target.value); setLoginErr(''); }} onKeyDown={e => e.key === 'Enter' && handleLogin()} />
+                </div>
+                <div style={{ textAlign: 'right', marginBottom: 20 }}>
+                  <span style={{ fontSize: 13, color: 'var(--accent)', cursor: 'pointer', fontWeight: 500 }}>Forgot password?</span>
+                </div>
+
+                {loginErr && (
+                  <div style={{ background: 'var(--danger-light)', color: 'var(--danger)', borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, border: '1px solid rgba(185,28,28,0.15)' }}>
+                    <Ico name="info" size={14} /> {loginErr}
+                  </div>
+                )}
+
+                <button className="btn btn-primary btn-xl" style={{ width: '100%', marginBottom: 20 }} onClick={handleLogin} disabled={authLoading}>
+                  {authLoading ? 'Signing in…' : 'Sign In'}
+                </button>
+                
+                <div className="divider" />
+                
+              </div> 
+            ) : (
+              <div className="animate-fadeUp">
+                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 500, marginBottom: 6 }}>Create account</h2>
+                <p style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 28 }}>Set up your secure health vault</p>
+
+                <div style={{ marginBottom: 14 }}>
+                  <label>Full Name</label>
+                  <input type="text" placeholder="e.g. Priya Sharma" value={signupName} onChange={e => { setSignupName(e.target.value); setSignupErr(''); }} />
+                </div>
+                <div style={{ marginBottom: 14 }}>
+                  <label>Patient ID</label>
+                  <input type="text" placeholder="Choose a unique ID" value={signupId} onChange={e => { setSignupId(e.target.value); setSignupErr(''); }} />
+                </div>
+                <div style={{ marginBottom: 14 }}>
+                  <label>Password</label>
+                  <input type="password" placeholder="Min. 6 characters" value={signupPw} onChange={e => { setSignupPw(e.target.value); setSignupErr(''); }} />
+                </div>
+                <div style={{ marginBottom: 20 }}>
+                  <label>Confirm Password</label>
+                  <input type="password" placeholder="Re-enter password" value={signupPw2} onChange={e => { setSignupPw2(e.target.value); setSignupErr(''); }} onKeyDown={e => e.key === 'Enter' && handleSignup()} />
+                </div>
+
+                {signupErr && (
+                  <div style={{ background: 'var(--danger-light)', color: 'var(--danger)', borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, border: '1px solid rgba(185,28,28,0.15)' }}>
+                    <Ico name="info" size={14} /> {signupErr}
+                  </div>
+                )}
+
+                <button className="btn btn-primary btn-xl" style={{ width: '100%', marginBottom: 16 }} onClick={handleSignup} disabled={authLoading}>
+                  <Ico name="userPlus" size={16} /> {authLoading ? 'Creating account…' : 'Create Account'}
+                </button>
+                <p style={{ fontSize: 12, color: 'var(--text-3)', textAlign: 'center', lineHeight: 1.6 }}>
+                  By creating an account you agree to our Terms of Service and Privacy Policy.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* hidden file inputs */}
+        <input ref={fileInputRef} type="file" multiple accept={ACCEPT_STRING} style={{ display: 'none' }} onChange={e => { processFiles(e.target.files); e.target.value = ''; }} />
+        <input ref={xrayInputRef} type="file" multiple accept="image/*,.dcm,.dicom" style={{ display: 'none' }} onChange={e => { processFiles(e.target.files, true); e.target.value = ''; }} />
+      </div>
+    );
+  }
+
+  /* ─── MAIN DASHBOARD ──────────────────────────────────────────────── */
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', paddingBottom: 48 }}>
+
+      {/* ── HEADER ── */}
+      <header className="app-header">
+        <div className="header-inner">
+          {/* Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <div className="logo-mark sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><path d="M12 2v20M2 12h20"/></svg>
+            </div>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--text)', fontWeight: 600 }}>MediVault</span>
+          </div>
+
+          {/* Nav */}
+          <nav style={{ display: 'flex', gap: 2 }} className="hide-mobile">
+            <button className={`nav-tab ${activeTab === 'vault' ? 'active' : ''}`} onClick={() => setActiveTab('vault')}>
+              <Ico name="folder" size={14} /> Vault
+            </button>
+            <button className={`nav-tab ${activeTab === 'reminders' ? 'active' : ''}`} onClick={() => setActiveTab('reminders')}>
+              <Ico name="bell" size={14} /> Reminders
+              {reminders.length > 0 && <span className="badge badge-amber" style={{ padding: '2px 6px', fontSize: 10 }}>{reminders.length}</span>}
+            </button>
+          </nav>
+
+          {/* Right */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div className="theme-pill hide-mobile">
+              {[['light', 'sun'], ['dark', 'moon']].map(([t, ico]) => (
+                <button key={t} className={`theme-btn ${theme === t ? 'active' : ''}`} onClick={() => setTheme(t)}>
+                  <Ico name={ico} size={13} />
+                </button>
+              ))}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 12px 5px 6px', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 99 }}>
+              <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{currentUser.initials}</div>
+              <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }} className="hide-mobile">{currentUser.name}</span>
+            </div>
+            <button className="btn btn-ghost btn-icon" title="Sign out" onClick={handleLogout}>
+              <Ico name="logout" size={16} />
+            </button>
+          </div>
+        </div>
+        {/* Mobile nav */}
+        <div style={{ display: 'none', borderTop: '1px solid var(--border)', padding: '0 16px' }} className="mobile-nav-row">
+          <button className={`nav-tab ${activeTab === 'vault' ? 'active' : ''}`} style={{ flex: 1, justifyContent: 'center', borderRadius: 0, padding: '10px 8px' }} onClick={() => setActiveTab('vault')}>
+            <Ico name="folder" size={14} /> Vault
+          </button>
+          <button className={`nav-tab ${activeTab === 'reminders' ? 'active' : ''}`} style={{ flex: 1, justifyContent: 'center', borderRadius: 0, padding: '10px 8px' }} onClick={() => setActiveTab('reminders')}>
+            <Ico name="bell" size={14} /> Reminders
+          </button>
+        </div>
+      </header>
+
+      <style>{`@media (max-width: 768px) { .mobile-nav-row { display: flex !important; } }`}</style>
+
+      {/* ── MAIN ── */}
+      <main style={{ maxWidth: 1160, margin: '0 auto', padding: '28px 24px' }}>
+
+        {activeTab === 'vault' && (
+          <>
+            {/* Stats */}
+            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 28 }}>
+              {[
+                { label: 'Total Documents', value: documents.length, icon: 'file', bg: 'var(--accent-light)', color: 'var(--accent)' },
+                { label: 'Active Reminders', value: reminders.length, icon: 'bell', bg: 'var(--accent-2-light)', color: 'var(--accent-2)' },
+                { label: 'Health Folders', value: FOLDERS.length, icon: 'folder', bg: 'var(--success-light)', color: 'var(--success)' },
+              ].map((s, i) => (
+                <div key={s.label} className={`stat-card animate-fadeUp stagger-${i + 1}`}>
+                  <div className="stat-icon" style={{ background: s.bg, color: s.color }}>
+                    <Ico name={s.icon} size={22} />
+                  </div>
+                  <div>
+                    <p style={{ fontSize: 28, fontWeight: 700, lineHeight: 1, fontFamily: 'var(--font-display)' }}>{s.value}</p>
+                    <p style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 3 }}>{s.label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {!selectedFolder ? (
+              /* ── FOLDER GRID ── */
+              <>
+                <div style={{ marginBottom: 20 }}>
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 500, marginBottom: 2 }}>Health Vault</h2>
+                  <p style={{ fontSize: 13.5, color: 'var(--text-2)' }}>Select a folder to view and manage your documents</p>
+                </div>
+                <div className="folders-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+                  {FOLDERS.map((f, i) => {
+                    const count = documents.filter(d => d.folder === f.id).length;
+                    return (
+                      <div key={f.id} className={`folder-card animate-fadeUp stagger-${i + 1}`}
+                        style={{ '--folder-accent': f.accent }}
+                        onClick={() => setSelectedFolder(f.id)}>
+                        <div style={{ width: 44, height: 44, borderRadius: 12, background: f.accent + '18', color: f.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+                          <Ico name={f.iconName} size={22} />
+                        </div>
+                        <p style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>{f.name}</p>
+                        <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 12 }}>{f.label}</p>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{count} document{count !== 1 ? 's' : ''}</span>
+                          <Ico name="chevronRight" size={14} style={{ color: 'var(--text-3)' }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              /* ── FOLDER DETAIL ── */
+              <>
+                {/* Breadcrumb + action bar */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                      <button className="btn btn-ghost" style={{ padding: '4px 8px', fontSize: 13 }} onClick={() => setSelectedFolder(null)}>
+                        <Ico name="chevronLeft" size={14} /> All Folders
+                      </button>
+                    </div>
+                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 500 }}>
+                      {folderOf(selectedFolder)?.label}
+                    </h2>
+                  </div>
+                  <div className="action-bar" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {isXrayFolder && (
+                      <button className="btn btn-secondary" onClick={() => xrayInputRef.current?.click()}>
+                        <Ico name="scan" size={14} /> Add X-Ray
+                      </button>
+                    )}
+                    <button className="btn btn-secondary" onClick={startCamera}>
+                      <Ico name="camera" size={14} /> Camera
+                    </button>
+                    <button className="btn btn-secondary" onClick={() => setShowVoice(true)}>
+                      <Ico name="mic" size={14} /> Voice Note
+                    </button>
+                    <button className="btn btn-primary" onClick={() => setShowUploadModal(true)}>
+                      <Ico name="upload" size={14} /> Upload
+                    </button>
+                  </div>
+                </div>
+
+                {/* X-Ray notice banner */}
+                {isXrayFolder && (
+                  <div style={{ background: 'var(--purple-light)', border: '1px solid rgba(109,40,217,0.2)', borderRadius: 10, padding: '12px 16px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <Ico name="scan" size={16} style={{ color: 'var(--purple)', flexShrink: 0 }} />
+                    <div>
+                      <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--purple)', marginBottom: 1 }}>X-Ray & Imaging Folder</p>
+                      <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Images are stored without distortion. Click any image to open the viewer with brightness, contrast, and invert controls.</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Search bar */}
+                <div className="search-wrap" style={{ marginBottom: 20 }}>
+                  <span className="search-icon"><Ico name="search" size={16} /></span>
+                  <input placeholder="Search documents…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} style={{ maxWidth: 360 }} />
+                </div>
+
+                {loadingDocs ? (
+                  <div style={{ textAlign: 'center', padding: '60px 24px', color: 'var(--text-3)' }}>
+                    <div style={{ width: 32, height: 32, border: '3px solid var(--border)', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 14px' }} />
+                    <p style={{ fontSize: 14 }}>Loading documents…</p>
+                  </div>
+                ) : filteredDocs.length === 0 ? (
+                  <div className="card">
+                    <div className="empty-state">
+                      <div className="empty-icon">
+                        {isXrayFolder ? <Ico name="scan" size={30} /> : <Ico name="file" size={30} />}
+                      </div>
+                      <p style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, marginBottom: 8 }}>
+                        {searchQuery ? 'No results found' : 'No documents yet'}
+                      </p>
+                      <p style={{ fontSize: 14, color: 'var(--text-2)', maxWidth: 280, margin: '0 auto', lineHeight: 1.65 }}>
+                        {searchQuery ? 'Try a different search term.' : isXrayFolder ? 'Upload X-ray scans using the "Add X-Ray" button above.' : 'Upload documents, take a photo, or record a voice note.'}
+                      </p>
+                      {!searchQuery && (
+                        <button className="btn btn-primary" style={{ marginTop: 20 }} onClick={() => isXrayFolder ? xrayInputRef.current?.click() : setShowUploadModal(true)}>
+                          <Ico name="upload" size={14} /> {isXrayFolder ? 'Add X-Ray' : 'Upload Document'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="docs-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+                    {filteredDocs.map((doc, i) => (
+                      <div key={doc._id || doc.id} className={`doc-card animate-fadeUp`} style={{ animationDelay: `${i * 0.04}s` }}>
+                        {/* Thumbnail */}
+                        {(doc.type === 'uploaded-image' || doc.type === 'photo') && (
+                          <div
+                            style={{ height: 140, background: doc.isXray ? '#000' : 'var(--surface-2)', cursor: 'zoom-in', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' }}
+                            onClick={() => setLightboxDoc(doc)}
+                          >
+                            <img
+                              src={doc.imageData || doc.fileData}
+                              alt={doc.name}
+                              style={{
+                                maxWidth: '100%', maxHeight: '100%',
+                                objectFit: 'contain',
+                                display: 'block',
+                              }}
+                            />
+                            <div style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.5)', borderRadius: 6, padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <Ico name="eye" size={11} style={{ color: '#fff' }} />
+                              <span style={{ fontSize: 10, color: '#fff', fontWeight: 500 }}>View</span>
+                            </div>
+                          </div>
+                        )}
+                        {doc.type === 'uploaded-file' && (
+                          <div style={{ height: 110, background: 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8 }}>
+                            <div style={{ width: 48, height: 48, borderRadius: 12, background: (getFileMeta(doc).color || '#2563eb') + '18', color: getFileMeta(doc).color || '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <Ico name={getFileMeta(doc).icon || 'file'} size={22} />
+                            </div>
+                            <span className={`badge ${getFileMeta(doc).badge || 'badge-blue'}`}>{getFileMeta(doc).label || 'File'}</span>
+                          </div>
+                        )}
+                        {doc.type === 'voice-note' && (
+                          <div style={{ height: 110, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8 }}>
+                            <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--accent-light)', border: '1.5px solid rgba(26,92,143,0.2)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <Ico name="mic" size={22} />
+                            </div>
+                            <span className="badge badge-blue">Voice Note</span>
+                          </div>
+                        )}
+
+                        {/* Info */}
+                        <div style={{ padding: '12px 14px 10px' }}>
+                          <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={doc.name}>{doc.name}</p>
+                          <p style={{ fontSize: 11, color: 'var(--text-3)', marginBottom: 10 }}>
+                            {doc.date}{doc.fileSize ? ` · ${formatSize(doc.fileSize)}` : ''}
+                          </p>
+                          {doc.type === 'voice-note' && doc.content && (
+                            <p style={{ fontSize: 12, color: 'var(--text-2)', marginBottom: 10, lineHeight: 1.5, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{doc.content}</p>
+                          )}
+                          <div style={{ display: 'flex', gap: 6, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+                            <button className="btn btn-ghost btn-icon" style={{ flex: 1 }} title="Download" onClick={() => shareDoc(doc)}>
+                              <Ico name="download" size={15} />
+                            </button>
+                            {(doc.type === 'uploaded-image' || doc.type === 'photo') && (
+                              <button className="btn btn-ghost btn-icon" style={{ flex: 1 }} title="View" onClick={() => setLightboxDoc(doc)}>
+                                <Ico name="eye" size={15} />
+                              </button>
+                            )}
+                            <button className="btn btn-ghost btn-icon" style={{ flex: 1 }} title="Delete" onClick={() => setConfirmDelete(doc)}>
+                              <Ico name="trash" size={15} style={{ color: 'var(--danger)' }} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {/* ── REMINDERS ── */}
+        {activeTab === 'reminders' && (
+          <div className="animate-fadeUp">
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 500, marginBottom: 4 }}>Reminders</h2>
+                <p style={{ fontSize: 14, color: 'var(--text-2)' }}>Medication schedules, follow-ups and health alerts</p>
+              </div>
+              <button className="btn btn-primary" onClick={() => setShowReminderModal(true)}>
+                <Ico name="plus" size={14} /> Add Reminder
+              </button>
+            </div>
+
+            {reminders.length === 0 ? (
+              <div className="card">
+                <div className="empty-state">
+                  <div className="empty-icon"><Ico name="bell" size={30} /></div>
+                  <p style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, marginBottom: 8 }}>No reminders yet</p>
+                  <p style={{ fontSize: 14, color: 'var(--text-2)' }}>Add medication schedules and follow-up appointments</p>
+                  <button className="btn btn-primary" style={{ marginTop: 20 }} onClick={() => setShowReminderModal(true)}>
+                    <Ico name="plus" size={14} /> Add First Reminder
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {reminders.map((r, i) => (
+                  <div key={r.id} className={`card animate-fadeUp`} style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 16, animationDelay: `${i * 0.05}s` }}>
+                    <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--accent-2-light)', color: 'var(--accent-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Ico name="bell" size={20} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.text}</p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Ico name="calendar" size={12} style={{ color: 'var(--text-3)' }} />
+                        <p style={{ fontSize: 12, color: 'var(--text-2)' }}>{r.date}</p>
+                      </div>
+                    </div>
+                    <button className="btn btn-ghost btn-icon" onClick={async () => {
+                        try {
+                          const res = await apiFetch(`/reminders/${r._id || r.id}`, { method: 'DELETE' });
+                          if (res.ok) { setReminders(prev => prev.filter(x => (x._id || x.id) !== (r._id || r.id))); notify('Reminder removed'); }
+                          else notify('Failed to delete reminder', 'error');
+                        } catch { notify('Server error', 'error'); }
+                      }}>
+                      <Ico name="trash" size={15} style={{ color: 'var(--danger)' }} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* ── UPLOAD MODAL ── */}
+      {showUploadModal && (
+        <div className="modal-backdrop animate-fadeIn" onClick={() => setShowUploadModal(false)}>
+          <div className="modal animate-scaleIn" style={{ maxWidth: 540 }} onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22 }}>
+              <div>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, marginBottom: 3 }}>Upload Document</h3>
+                <p style={{ fontSize: 13, color: 'var(--text-2)' }}>Images, PDFs, Word, DICOM, video and more</p>
+              </div>
+              <button className="btn btn-ghost btn-icon" onClick={() => setShowUploadModal(false)}><Ico name="x" size={18} /></button>
+            </div>
+
+            <div
+              onDragOver={e => { e.preventDefault(); setUploadDragOver(true); }}
+              onDragLeave={() => setUploadDragOver(false)}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              style={{ border: `2px dashed ${uploadDragOver ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 12, background: uploadDragOver ? 'var(--accent-light)' : 'var(--surface-2)', padding: '36px 24px', textAlign: 'center', cursor: 'pointer', transition: 'all 0.18s', marginBottom: 16 }}
+            >
+              <div style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', color: 'var(--accent)' }}>
+                <Ico name="upload" size={26} />
+              </div>
+              <p style={{ fontWeight: 600, fontSize: 15, marginBottom: 5 }}>Drop files here or click to browse</p>
+              <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.7 }}>
+                JPG, PNG, HEIC, TIFF · PDF · Word · Excel · CSV<br/>DICOM (.dcm) · MP4, MOV · ZIP archives
+              </p>
+            </div>
+
+            <div className="tags-row" style={{ marginBottom: 20 }}>
+              {[['Images', 'badge-blue'], ['PDF', 'badge-red'], ['Word/Excel', 'badge-amber'], ['DICOM', 'badge-purple'], ['Video', 'badge-purple'], ['CSV', 'badge-green'], ['ZIP', 'badge-blue']].map(([lbl, cls]) => (
+                <span key={lbl} className={`type-chip ${cls}`}>{lbl}</span>
+              ))}
+            </div>
+
+            {isXrayFolder && (
+              <div style={{ background: 'var(--purple-light)', border: '1px solid rgba(109,40,217,0.15)', borderRadius: 10, padding: '11px 14px', marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center' }}>
+                <Ico name="scan" size={14} style={{ color: 'var(--purple)', flexShrink: 0 }} />
+                <p style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.5 }}>
+                  X-Ray uploads use the full native resolution. Images are not compressed or distorted.
+                </p>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowUploadModal(false)}>Cancel</button>
+              <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => fileInputRef.current?.click()}>
+                <Ico name="upload" size={14} /> Choose Files
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── CAMERA MODAL ── */}
+      {showCamera && (
+        <div className="modal-backdrop animate-fadeIn" style={{ flexDirection: 'column', gap: 16, padding: 20 }}>
+          <div style={{ width: '100%', maxWidth: 640 }}>
+            <div className="animate-scaleIn" style={{ background: '#000', borderRadius: 16, overflow: 'hidden', marginBottom: 14 }}>
+              <video ref={videoRef} autoPlay playsInline style={{ width: '100%', display: 'block' }} />
+            </div>
+            <canvas ref={canvasRef} style={{ display: 'none' }} />
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+              <button className="btn btn-secondary btn-lg" onClick={stopCamera}>Cancel</button>
+              <button className="btn btn-primary btn-lg" onClick={capturePhoto}><Ico name="camera" size={16} /> Capture Photo</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── VOICE MODAL ── */}
+      {showVoice && (
+        <div className="modal-backdrop animate-fadeIn">
+          <div className="modal animate-scaleIn">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+              <div>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, marginBottom: 3 }}>Voice Note</h3>
+                <p style={{ fontSize: 13, color: 'var(--text-2)' }}>Dictate symptoms, observations, or instructions</p>
+              </div>
+              <button className="btn btn-ghost btn-icon" onClick={() => { if (isRecording) stopVoice(); setShowVoice(false); setVoiceText(''); }}>
+                <Ico name="x" size={18} />
+              </button>
+            </div>
+
+            {isRecording && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, padding: '10px 14px', background: 'var(--danger-light)', borderRadius: 10, border: '1px solid rgba(185,28,28,0.12)' }}>
+                <div className="rec-dot" />
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--danger)' }}>Recording in progress…</span>
+              </div>
+            )}
+
+            <div style={{ background: 'var(--surface-2)', border: '1.5px solid var(--border)', borderRadius: 12, padding: 16, minHeight: 140, marginBottom: 20, fontSize: 14, lineHeight: 1.7, color: voiceText ? 'var(--text)' : 'var(--text-3)', fontStyle: voiceText ? 'normal' : 'italic' }}>
+              {voiceText || 'Tap "Start Recording" and speak clearly…'}
+            </div>
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              {!isRecording ? (
+                <button className="btn btn-primary" style={{ flex: 1 }} onClick={startVoice}><Ico name="mic" size={15} /> Start Recording</button>
+              ) : (
+                <button className="btn" style={{ flex: 1, background: 'var(--danger)', color: '#fff' }} onClick={stopVoice}><div className="rec-dot" style={{ width: 8, height: 8 }} /> Stop</button>
+              )}
+              <button className="btn btn-secondary" style={{ flex: 1 }} disabled={!voiceText.trim()} onClick={() => setShowDoctorModal(true)}>Save Note</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── REMINDER MODAL ── */}
+      {showReminderModal && (
+        <ReminderModal
+          onSave={async (text, date) => {
+            try {
+              const res = await apiFetch('/reminders', { method: 'POST', body: JSON.stringify({ text, date }) });
+              const data = await res.json();
+              if (res.ok) { setReminders(prev => [data, ...prev]); notify('Reminder added'); }
+              else notify(data.msg || 'Failed to add reminder', 'error');
+            } catch { notify('Server error', 'error'); }
+            setShowReminderModal(false);
+          }}
+          onCancel={() => setShowReminderModal(false)}
+        />
+      )}
+
+      {/* ── DOCTOR MODAL ── */}
+      {showDoctorModal && <DoctorModal onSave={saveVoiceNote} onCancel={() => setShowDoctorModal(false)} />}
+
+      {/* ── CONFIRM DELETE ── */}
+      {confirmDelete && (
+        <ConfirmModal
+          title="Delete document?"
+          message={`"${confirmDelete.name}" will be permanently removed. This cannot be undone.`}
+          onConfirm={() => deleteDoc(confirmDelete._id || confirmDelete.id)}
+          onCancel={() => setConfirmDelete(null)}
+        />
+      )}
+
+      {/* ── IMAGE LIGHTBOX ── */}
+      {lightboxDoc && (
+        <ImageLightbox
+          src={lightboxDoc.imageData || lightboxDoc.fileData}
+          name={lightboxDoc.name}
+          isXray={lightboxDoc.isXray || lightboxDoc.folder === 'xray'}
+          onClose={() => setLightboxDoc(null)}
+        />
+      )}
+
+      {/* ── NOTIFICATION ── */}
+      {notification && <Notification msg={notification.msg} type={notification.type} onDone={() => setNotification(null)} />}
+
+      {/* Hidden file inputs */}
+      <input ref={fileInputRef} type="file" multiple accept={ACCEPT_STRING} style={{ display: 'none' }} onChange={e => { processFiles(e.target.files); e.target.value = ''; }} />
+      <input ref={xrayInputRef} type="file" multiple accept="image/*,.dcm,.dicom" style={{ display: 'none' }} onChange={e => { processFiles(e.target.files, true); e.target.value = ''; }} />
+    </div>
+  );
+}
+
+ReactDOM.render(<MediVault />, document.getElementById('root'));
+</script>
+</body>
+</html>
